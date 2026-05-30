@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+<!-- Statistics Cards -->
+<div class="stats-grid">
+    <div class="stat-card stat-card-blue">
+        <div class="stat-icon">👥</div>
+        <div class="stat-info">
+            <h3 class="stat-number" data-count="{{ total_students }}">{{ total_students }}</h3>
+            <p class="stat-label">Total Students</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-card-green">
+        <div class="stat-icon">✅</div>
+        <div class="stat-info">
+            <h3 class="stat-number" data-count="{{ active_students }}">{{ active_students }}</h3>
+            <p class="stat-label">Active Students</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-card-purple">
+        <div class="stat-icon">📚</div>
+        <div class="stat-info">
+            <h3 class="stat-number" data-count="{{ total_courses }}">{{ total_courses }}</h3>
+            <p class="stat-label">Total Courses</p>
+        </div>
+    </div>
+
+    <div class="stat-card stat-card-orange">
+        <div class="stat-icon">📈</div>
+        <div class="stat-info">
+            <h3 class="stat-number" data-count="{{ monthly_enrollments }}">{{ monthly_enrollments }}</h3>
+            <p class="stat-label">This Month</p>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Students Section -->
+<div class="section-header">
+    <h2>Recent Students</h2>
+    <a href="{% url 'students:student_list' %}" class="btn btn-sm btn-outline">View All</a>
+</div>
+
+<div class="table-container glass-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Course</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in recent_students %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                    <a href="{% url 'students:student_detail' student.pk %}" class="table-link">
+                        {{ student.first_name }} {{ student.last_name }}
+                    </a>
+                </td>
+                <td>{{ student.email }}</td>
+                <td>
+                    {% if student.course %}
+                        {{ student.course.name }}
+                    {% else %}
+                        <span class="text-muted">N/A</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if student.is_active %}
+                        <span class="badge badge-active">Active</span>
+                    {% else %}
+                        <span class="badge badge-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5" class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <p>No students found. Start by adding a new student.</p>
+                    <a href="{% url 'students:student_create' %}" class="btn btn-primary btn-sm">➕ Add Student</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

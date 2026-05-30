@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block page_title %}Students{% endblock %}
+
+{% block content %}
+<!-- Top Actions Bar -->
+<div class="actions-bar">
+    <form method="get" class="search-form" action="">
+        <div class="search-input-wrapper">
+            <span class="search-icon">🔍</span>
+            <input type="text" name="q" value="{{ query }}" class="form-control search-input" placeholder="Search students...">
+        </div>
+        <button type="submit" class="btn btn-outline btn-sm">Search</button>
+    </form>
+    <a href="{% url 'students:student_create' %}" class="btn btn-primary">➕ Add Student</a>
+</div>
+
+<!-- Students Table -->
+<div class="table-container glass-card">
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Phone</th>
+                <th>Course</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>{{ forloop.counter }}</td>
+                <td>
+                    {% if student.photo %}
+                        <img src="{{ student.photo.url }}" alt="{{ student.first_name }}" class="avatar">
+                    {% else %}
+                        <div class="avatar avatar-placeholder">{{ student.first_name.0 }}{{ student.last_name.0 }}</div>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'students:student_detail' student.pk %}" class="table-link">
+                        {{ student.first_name }} {{ student.last_name }}
+                    </a>
+                </td>
+                <td>{{ student.email }}</td>
+                <td>{{ student.phone|default:"—" }}</td>
+                <td>
+                    {% if student.course %}
+                        <span class="course-badge">{{ student.course.name }}</span>
+                    {% else %}
+                        <span class="text-muted">N/A</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {% if student.is_active %}
+                        <span class="badge badge-active">Active</span>
+                    {% else %}
+                        <span class="badge badge-inactive">Inactive</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <div class="action-buttons">
+                        <a href="{% url 'students:student_detail' student.pk %}" class="btn-icon btn-icon-view" title="View">👁</a>
+                        <a href="{% url 'students:student_update' student.pk %}" class="btn-icon btn-icon-edit" title="Edit">✏️</a>
+                        <a href="{% url 'students:student_delete' student.pk %}" class="btn-icon btn-icon-delete" title="Delete">🗑️</a>
+                    </div>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="8" class="empty-state">
+                    <div class="empty-icon">📭</div>
+                    <p>No students found.</p>
+                    <a href="{% url 'students:student_create' %}" class="btn btn-primary btn-sm">➕ Add Student</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if students.has_other_pages %}
+<div class="pagination">
+    {% if students.has_previous %}
+        <a href="?page={{ students.previous_page_number }}{% if query %}&q={{ query }}{% endif %}" class="page-link">&laquo; Prev</a>
+    {% else %}
+        <span class="page-link page-link-disabled">&laquo; Prev</span>
+    {% endif %}
+
+    {% for num in students.paginator.page_range %}
+        {% if students.number == num %}
+            <span class="page-link page-link-active">{{ num }}</span>
+        {% elif num > students.number|add:'-3' and num < students.number|add:'3' %}
+            <a href="?page={{ num }}{% if query %}&q={{ query }}{% endif %}" class="page-link">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+
+    {% if students.has_next %}
+        <a href="?page={{ students.next_page_number }}{% if query %}&q={{ query }}{% endif %}" class="page-link">Next &raquo;</a>
+    {% else %}
+        <span class="page-link page-link-disabled">Next &raquo;</span>
+    {% endif %}
+</div>
+{% endif %}
+{% endblock %}
